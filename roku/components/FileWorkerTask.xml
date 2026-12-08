@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="FileWorkerTask" extends="Task">
+    <interface>
+        <field id="video" type="assocarray" />
+        <field id="job" type="string" alwaysNotify="true" />
+        <field id="done" type="string" alwaysNotify="true" />
+        <field id="failed" type="string" alwaysNotify="true" />
+        <field id="info" type="string" />
+        <field id="stop" type="boolean" value="false" />
+        <field id="logLine" type="string" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/config.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/crypto.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/bigint.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/inflate.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/tl.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/transport.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/rsakeys.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/mtproto.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/files.brs" />
+    <script type="text/brightscript" uri="pkg:/components/FileWorkerTask.brs" />
+</component>

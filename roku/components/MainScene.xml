@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Tela principal no estilo do Telegram (tema escuro), adaptada para TV (1920x1080, controle remoto):
+  - loginView: QR num cartão branco + passos, como a tela de QR do Telegram Desktop
+  - mainView: conversas à esquerda (avatar, nome, prévia, hora, não lidas) e mensagens em balões à direita
+  - modais: menu (botão *) e log técnico (botão ↺)
+  - Video em tela cheia com painel de medição
+-->
+<component name="MainScene" extends="Scene">
+    <interface>
+        <!-- main.brs observa: true = sair do app (confirmado no diálogo do Voltar) -->
+        <field id="exitApp" type="boolean" value="false" />
+        <!-- teste de formatos de áudio via ECP /input (ver main.brs) -->
+        <field id="testAudio" type="assocarray" onChange="onTestAudio" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+    <children>
+        <Rectangle width="1920" height="1080" color="0x0E1621FF" />
+
+        <!-- ============ LOGIN ============ -->
+        <Group id="loginView">
+            <Rectangle width="1920" height="1080" color="0x17212BFF" />
+            <Poster id="qrCard" uri="pkg:/images/card.9.png" translation="[220,190]" width="700" height="700" blendColor="0xFFFFFFFF" />
+            <Group id="qrGroup" translation="[240,210]" />
+            <Label id="qrWait" translation="[260,190]" width="620" height="700" horizAlign="center" vertAlign="center"
+                   wrap="true" color="0x2B5278FF" text="Gerando QR code..." />
+            <Label id="loginTitle" translation="[1010,250]" width="760" color="0xF5F5F5FF"
+                   text="Entre no MTProto TV pelo QR code" wrap="true" />
+            <Label id="step1" translation="[1010,400]" width="760" color="0xC6D7E8FF" text="1   Abra o Telegram no celular" />
+            <Label id="step2" translation="[1010,470]" width="760" color="0xC6D7E8FF" wrap="true"
+                   text="2   Vá em Configurações  >  Dispositivos  >  Conectar dispositivo" />
+            <Label id="step3" translation="[1010,580]" width="760" color="0xC6D7E8FF" text="3   Aponte o celular para esta tela" />
+            <Label id="loginStatus" translation="[1010,700]" width="760" height="120" wrap="true" color="0x5288C1FF" text="" />
+        </Group>
+
+        <!-- ============ CONVERSAS + MENSAGENS ============ -->
+        <Group id="mainView" visible="false">
+            <Rectangle width="640" height="1080" color="0x17212BFF" />
+            <Label id="leftTitle" translation="[40,34]" width="390" color="0xF5F5F5FF" text="Conversas" />
+            <Poster uri="pkg:/images/card.9.png" translation="[444,30]" width="170" height="56" blendColor="0x242F3DFF" />
+            <Poster uri="pkg:/images/search.png" translation="[458,40]" width="36" height="36" blendColor="0x8FA6BDFF" />
+            <Label id="chatSearchTxt" translation="[502,30]" width="104" height="56" vertAlign="center" color="0x8FA6BDFF" text="Play" />
+            <Label id="leftSub" translation="[40,82]" width="560" color="0x708499FF" text="" />
+            <MarkupList id="chatList" translation="[0,130]" itemComponentName="ChatItem"
+                        itemSize="[640,112]" itemSpacing="[0,0]" numRows="8"
+                        drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
+            <Rectangle translation="[630,130]" width="6" height="896" color="0x0B121A99">
+                <Rectangle id="chatThumb" width="6" height="80" color="0x5288C1CC" visible="false" />
+            </Rectangle>
+
+            <Rectangle translation="[640,0]" width="2" height="1080" color="0x0B121AFF" />
+            <Rectangle translation="[642,0]" width="1278" height="120" color="0x17212BFF" />
+            <Label id="chatTitle" translation="[690,30]" width="980" color="0xF5F5F5FF" text="" />
+            <Poster uri="pkg:/images/card.9.png" translation="[1700,32]" width="170" height="56" blendColor="0x242F3DFF" />
+            <Poster uri="pkg:/images/search.png" translation="[1714,42]" width="36" height="36" blendColor="0x8FA6BDFF" />
+            <Label id="msgSearchTxt" translation="[1758,32]" width="104" height="56" vertAlign="center" color="0x8FA6BDFF" text="Play" />
+            <Label id="chatSub" translation="[690,76]" width="1180" color="0x708499FF" text="" />
+            <Label id="emptyHint" translation="[642,120]" width="1278" height="880" horizAlign="center" vertAlign="center"
+                   color="0x708499FF" text="Selecione uma conversa" />
+            <MarkupList id="msgList" translation="[690,150]" itemComponentName="MessageItem"
+                        itemSize="[1180,150]" itemSpacing="[0,14]" numRows="5"
+                        drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" visible="false" />
+            <Rectangle translation="[1890,150]" width="6" height="806" color="0x0B121A99">
+                <Rectangle id="msgThumb" width="6" height="80" color="0x5288C1CC" visible="false" />
+            </Rectangle>
+            <Label id="hints" translation="[690,1012]" width="1180" color="0x506A82FF"
+                   text="Esq./Dir.: conversas e mensagens    OK: abrir    « »: pula 10 (2x rápido: 100)    Play: pesquisar    *: menu" />
+        </Group>
+
+        <!-- atualiza a lista de conversas enquanto o app está aberto -->
+        <Timer id="refreshTimer" repeat="true" duration="30" />
+        <Timer id="toastTimer" repeat="false" duration="1.2" />
+
+        <!-- ============ PLAYER ============ -->
+        <Video id="video" width="1920" height="1080" visible="false" />
+        <Poster id="vInfoBg" uri="pkg:/images/card.9.png" translation="[40,40]" width="1040" height="180" blendColor="0x000000BB" visible="false">
+            <Label id="vInfo" translation="[24,16]" width="992" height="150" wrap="true" color="0xFFFFFFFF" text="" />
+        </Poster>
+
+        <!-- ============ FOTO (tela cheia) ============ -->
+        <Group id="photoView" visible="false">
+            <Rectangle width="1920" height="1080" color="0x000000FF" />
+            <Poster id="photoPoster" width="1920" height="1080" loadDisplayMode="scaleToFit" />
+            <Label id="photoStatus" width="1920" height="1080" horizAlign="center" vertAlign="center" color="0xC6D7E8FF" text="" />
+            <Rectangle id="photoBar" translation="[0,960]" width="1920" height="120" color="0x000000AA" />
+            <Label id="photoCap" translation="[60,972]" width="1800" height="44" color="0xF5F5F5FF" text="" />
+            <Label id="photoHint" translation="[60,1024]" width="1800" height="34" color="0x8FA6BDFF" text="" />
+        </Group>
+
+        <!-- ============ ÁUDIO (painel) ============ -->
+        <Audio id="audio" />
+        <Group id="audioView" visible="false">
+            <Rectangle width="1920" height="1080" color="0x000000AA" />
+            <Poster uri="pkg:/images/card.9.png" translation="[460,330]" width="1000" height="420" blendColor="0x17212BFF" />
+            <Poster uri="pkg:/images/circle.png" translation="[510,380]" width="120" height="120" blendColor="0x5288C1FF" />
+            <Poster id="audioIcon" uri="pkg:/images/play.png" translation="[530,400]" width="80" height="80" />
+            <Label id="audioTitle" translation="[660,388]" width="760" height="50" color="0xF5F5F5FF" text="" />
+            <Label id="audioSub" translation="[660,444]" width="760" height="40" color="0x8FA6BDFF" text="" />
+            <Rectangle translation="[510,560]" width="900" height="8" color="0x0B121AFF">
+                <Rectangle id="audioProg" width="0" height="8" color="0x5288C1FF" />
+            </Rectangle>
+            <Label id="audioTime" translation="[510,584]" width="900" height="40" color="0xC6D7E8FF" text="" />
+            <Label id="audioHint" translation="[510,660]" width="900" height="40" color="0x708499FF"
+                   text="OK: pausar / continuar     « »: 15 segundos     Voltar: parar" />
+        </Group>
+
+        <!-- ============ MODAL: MENU (*) ============ -->
+        <Group id="menuModal" visible="false">
+            <Rectangle width="1920" height="1080" color="0x000000AA" />
+            <Poster uri="pkg:/images/card.9.png" translation="[640,260]" width="640" height="560" blendColor="0x17212BFF" />
+            <Label id="menuTitle" translation="[690,290]" width="540" color="0xF5F5F5FF" text="Menu" />
+            <LabelList id="menuList" translation="[690,360]" itemSize="[540,64]" numRows="6"
+                       color="0xC6D7E8FF" focusedColor="0xFFFFFFFF"
+                       focusBitmapUri="pkg:/images/card.9.png" focusBitmapBlendColor="0x2B5278FF" />
+        </Group>
+
+        <!-- ============ MODAL: LOG (botão Replay) ============ -->
+        <Group id="logModal" visible="false">
+            <Rectangle width="1920" height="1080" color="0x000000CC" />
+            <Poster uri="pkg:/images/card.9.png" translation="[140,80]" width="1640" height="920" blendColor="0x17212BFF" />
+            <Label id="logTitle" translation="[190,110]" width="1540" color="0xF5F5F5FF"
+                   text="Log técnico" />
+            <Label id="logHint" translation="[190,158]" width="1540" color="0x708499FF"
+                   text="Replay ou Voltar para fechar" />
+            <Label id="log" translation="[190,210]" width="1540" height="760" wrap="true" lineSpacing="2"
+                   color="0xC6D7E8FF" text="" />
+        </Group>
+        <!-- aviso rápido (saltos « », fim das fotos): por cima de tudo -->
+        <Poster id="toast" uri="pkg:/images/card.9.png" translation="[780,485]" width="360" height="110" blendColor="0x000000CC" visible="false">
+            <Label id="toastTxt" width="360" height="110" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" text="" />
+        </Poster>
+    </children>
+</component>

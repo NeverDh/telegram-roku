@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MtprotoTask" extends="Task">
+    <interface>
+        <field id="mode" type="string" value="login" />
+        <field id="logLine" type="string" alwaysNotify="true" />
+        <field id="qr" type="string" alwaysNotify="true" />
+        <field id="phase" type="string" />
+        <field id="userName" type="string" />
+        <field id="chats" type="array" />
+        <field id="peer" type="assocarray" />
+        <field id="messages" type="array" />
+        <field id="result" type="boolean" value="false" />
+        <field id="done" type="boolean" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/config.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/crypto.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/bigint.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/inflate.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/tl.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/transport.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/rsakeys.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/mtproto.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/qr.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/tlparse.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/auth.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/chats.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/history.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/poc.brs" />
+    <script type="text/brightscript" uri="pkg:/components/MtprotoTask.brs" />
+</component>

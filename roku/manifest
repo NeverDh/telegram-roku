@@ -1,0 +1,10 @@
+title=MTProto TV
+subtitle=Cliente Telegram nativo para Roku (não oficial)
+major_version=0
+minor_version=13
+build_version=0
+ui_resolutions=fhd
+splash_color=#17212B
+splash_min_time=500
+mm_icon_focus_hd=pkg:/images/icon_hd.png
+mm_icon_focus_sd=pkg:/images/icon_sd.png

@@ -1,0 +1,9 @@
+dist/
+node_modules/
+.tools/
+out/
+roku/.localtest/
+.claude/
+
+# credenciais da API do Telegram (copie examples/config.example.brs)
+roku/source/lib/config.brs

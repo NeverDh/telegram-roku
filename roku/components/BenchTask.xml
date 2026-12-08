@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="BenchTask" extends="Task">
+    <interface>
+        <field id="kb" type="integer" value="256" />
+        <field id="label" type="string" />
+        <field id="ms" type="integer" alwaysNotify="true" />
+        <field id="logLine" type="string" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/crypto.brs" />
+    <script type="text/brightscript" uri="pkg:/components/BenchTask.brs" />
+</component>

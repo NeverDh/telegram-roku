@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Baixa uma foto inteira (upload.getFile com inputPhotoFileLocation) para tmp:/ e devolve o caminho -->
+<component name="PhotoTask" extends="Task">
+    <interface>
+        <field id="photo" type="assocarray" />
+        <field id="path" type="string" />
+        <field id="failed" type="boolean" alwaysNotify="true" />
+        <field id="logLine" type="string" alwaysNotify="true" />
+        <field id="phase" type="string" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/source/lib/util.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/config.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/crypto.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/bigint.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/inflate.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/tl.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/transport.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/rsakeys.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/mtproto.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/files.brs" />
+    <script type="text/brightscript" uri="pkg:/components/PhotoTask.brs" />
+</component>

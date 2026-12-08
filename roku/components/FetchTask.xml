@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Baixa uma URL HTTP para um arquivo (só para o teste de formatos de mídia) -->
+<component name="FetchTask" extends="Task">
+    <interface>
+        <field id="url" type="string" />
+        <field id="path" type="string" />
+        <field id="ok" type="boolean" />
+        <field id="done" type="boolean" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript">
+<![CDATA[
+sub init()
+    m.top.functionName = "run"
+end sub
+sub run()
+    x = CreateObject("roUrlTransfer")
+    x.SetUrl(m.top.url)
+    code = x.GetToFile(m.top.path)
+    m.top.ok = (code = 200)
+    m.top.done = true
+end sub
+]]>
+    </script>
+</component>

@@ -14,7 +14,7 @@ conhecimento longo, se for escrever código.
 
 ## Projeto: MTProto TV (Telegram nativo no Roku)
 Cliente Telegram escrito 100% em BrightScript, sem servidor intermediário. Versão 0.13 (08/12/2026): login por QR,
-conversas e mensagens com atualização, pesquisa, vídeo HD, fotos e áudio. Publicado no GitHub (NeverDh/mtproto-tv).
+conversas e mensagens com atualização, pesquisa, vídeo HD, fotos e áudio. Publicado no GitHub (NeverDh/telegram-roku).
 - Visão geral e desempenho: `README.md`; **guia para usuários instalarem**: `docs/INSTALACAO.md`
 - Histórico: `CHANGELOG.md` (por versão, 0.1 → 0.13) e `docs/HISTORIA.md` (narrativa com problemas e soluções)
 - Antes de publicar: nada de IP da rede local, nome de conta/contatos ou credenciais nos arquivos (ver `.gitignore`)

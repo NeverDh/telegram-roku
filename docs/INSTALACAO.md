@@ -47,8 +47,8 @@ sua conta. Mesmo assim, são pessoais: **não publique e não compartilhe o seu 
 ## 3. Baixar o código
 
 ```bash
-git clone https://github.com/NeverDh/mtproto-tv.git
-cd mtproto-tv
+git clone https://github.com/NeverDh/telegram-roku.git
+cd telegram-roku
 ```
 
 Sem git: no GitHub, *Code > Download ZIP*, e descompacte.

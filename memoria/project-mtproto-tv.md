@@ -24,7 +24,7 @@ O repo `~/roku-navegadir` começou como ideia de navegador para Roku e virou um 
 
 Credenciais da API (`api_id`/`api_hash` do autor) em `roku/source/lib/config.brs` — **gitignored**; modelo em
 `examples/config.example.brs` (fora de `roku/` de propósito: dentro, o Roku compilaria funções duplicadas). Não publicar o zip.
-Publicado no GitHub em 08/12/2026 como **NeverDh/mtproto-tv** (público, MIT), com guia `docs/INSTALACAO.md`; antes de cada push, conferir que não há IP local, nomes de conta/contato ou credenciais. Manter `CHANGELOG.md` e `docs/HISTORIA.md` atualizados.
+Publicado no GitHub em 08/12/2026 como **NeverDh/telegram-roku** (público, MIT; criado como mtproto-tv e renomeado para aparecer na busca "telegram roku"), com guia `docs/INSTALACAO.md`; antes de cada push, conferir que não há IP local, nomes de conta/contato ou credenciais. Manter `CHANGELOG.md` e `docs/HISTORIA.md` atualizados.
 **Produção**: o `api_id`/`api_hash` identifica o APP (não o usuário) e vai embutido no pacote; qualquer pessoa entra pelo
 QR com a própria conta. Não publicar o hash no código; não usar nome/logo "Telegram" (termos da API).
 

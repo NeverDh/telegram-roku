@@ -10,6 +10,7 @@ conhecimento longo, se for escrever código.
 - Player de vídeo (HD liso, workers adaptativos): `memoria/player-video-arquitetura.md`
 - Login por QR (funciona; histórico de armadilhas em `memoria/telegram-login-qr-armadilhas.md`): `memoria/project-login-qr-plano.md`
 - Interface, navegação, pesquisa, fotos e áudio: `memoria/ui-layout-telegram.md`
+- Vídeo sem som (AAC 5.1 → mono com o canal central): `memoria/audio-51-mono.md` e `conhecimento/aac-51-para-mono.md`
 - Como o autor quer trabalhar: `memoria/feedback-tudo-nativo-roku.md`
 
 ## Projeto: MTProto TV (Telegram nativo no Roku)

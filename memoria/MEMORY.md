@@ -12,3 +12,4 @@
 - [ref telegram-rsa-dc](reference-telegram-rsa-dc.md) — RSA de produção fp d09d1d85de64fd85 (tdesktop, não Telethon); IPs dos DCs; primo DH
 - [fb tudo-nativo-roku](feedback-tudo-nativo-roku.md) — o autor quer tudo nativo no Roku, sem servidor; foco em desempenho; feedback por foto/console
 - [fb base-no-repo](feedback-base-no-repo.md) — Gravar todo aprendizado no repo (memoria/, conhecimento/, INDICE.md) na hora e antes de compactar
+- [audio-51-mono](audio-51-mono.md) — Roku não toca AAC 5.1 (mudo); proxy converte para mono (canal central) sem decodificar; ~1,5 ms/quadro

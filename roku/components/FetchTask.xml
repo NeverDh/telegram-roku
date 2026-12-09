@@ -10,9 +10,9 @@
     <script type="text/brightscript">
 <![CDATA[
 sub init()
-    m.top.functionName = "run"
+    m.top.functionName = "fetchRun"
 end sub
-sub run()
+sub fetchRun()
     x = CreateObject("roUrlTransfer")
     x.SetUrl(m.top.url)
     code = x.GetToFile(m.top.path)

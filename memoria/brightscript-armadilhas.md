@@ -36,6 +36,12 @@ Cada uma custou uma rodada de depuração no MTProto TV ([[project-mtproto-tv]])
 - **`CreateObject("roArray", n, false)` não cresce**: `Push` além de n é ignorado e cada vez imprime um erro no console
   (encheu 4 MB de log e falseou um benchmark). Use `true` se não tiver certeza do tamanho.
 - `try/catch` só a partir do Roku OS 9.4.
+- **Observador de Task depois de soltar a Task** (09/12): `m.proxy = invalid` com evento ainda na fila (`logLine`)
+  → callback faz `m.proxy.logLine` em invalid → erro de runtime. **Em modo dev o app para no Micro Debugger (porta
+  8085) e a tela congela**, sem fechar — parece "travou". Regra: `unobserveField` antes de soltar a referência, ler o
+  valor por `ev.getData()` e conferir `m.x.isSameNode(ev.getRoSGNode())`. Para tirar a TV do debugger: ECP `keypress/Home`.
+- **Porta do servidor local por reprodução**: o proxy anterior pode segurar a porta enquanto espera um bloco; cada
+  vídeo usa uma porta nova (8899..8908) e o `Listen` tenta por 3 s.
 - **Relógio do Roku não é confiável** (vi ~30 s de defasagem): para protocolos com tempo, use a hora do servidor.
 
 **Why:** o `bsc` (BrighterScript) e o brs-node não pegam nenhum desses (o caso do `m` quebrou o app no stick em 08/12); o erro aparece como resultado errado, não como exceção.

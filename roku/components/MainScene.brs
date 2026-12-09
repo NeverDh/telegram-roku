@@ -102,6 +102,14 @@ sub init()
     m.audioDur = 0
     m.audioMime = ""
     m.proxyFor = ""
+    m.proxySeq = 0
+    m.audio51 = false
+    m.vNotice = m.top.findNode("vNotice")
+    m.vNoticeTxt = m.top.findNode("vNoticeTxt")
+    m.vNoticeTxt.font = uiFont(28, false)
+    m.vNoticeTimer = m.top.findNode("vNoticeTimer")
+    m.vNoticeTimer.observeField("fire", "hideVideoNotice")
+    m.proxyPort = 8899
     m.progClock = CreateObject("roTimespan")
     m.navClock = CreateObject("roTimespan")
     m.navOrigin = ""
@@ -759,6 +767,9 @@ sub onMsgSelected()
     v = c.video
     stopVideo()
     stopAudio()
+    m.audio.control = "stop"        ' o Roku só aceita um player tocando: áudio preso = "only one playing instance"
+    m.testing = false
+    m.audio51 = false
     m.proxyFor = "video"
     m.vLines = ["Vídeo " + v.w.ToStr() + "x" + v.h.ToStr() + ", DC" + v.dcId.ToStr() + ", precisa ~" + v.need.ToStr() + " KB/s", "Qualidades: " + v.options]
     print m.vLines[0] + " | " + m.vLines[1]
@@ -770,23 +781,51 @@ sub onMsgSelected()
     m.videoCaption = c.text
     m.video.visible = true
     m.video.setFocus(true)
-    m.proxy = CreateObject("roSGNode", "VideoProxyTask")
-    m.proxy.video = v
-    m.proxy.observeField("proxyReady", "onProxyReady")
-    m.proxy.observeField("logLine", "onProxyLog")
-    m.proxy.observeField("phase", "onProxyPhase")
-    m.proxy.observeField("failed", "onProxyFailed")
-    m.proxy.control = "RUN"
+    startProxy(v)
     m.videoMime = v.mime
 end sub
 
-sub onProxyReady()
+'  Servidor HTTP local + workers de um vídeo/áudio. Cada reprodução usa uma porta nova (8899..8908): o proxy anterior
+' pode levar até ~1 s para largar a porta, e o próximo episódio não pode depender disso.
+sub startProxy(info as object)
+    m.proxyPort = 8899 + (m.proxySeq mod 10)
+    m.proxySeq = m.proxySeq + 1
+    p = CreateObject("roSGNode", "VideoProxyTask")
+    p.video = info
+    p.port = m.proxyPort
+    p.observeField("proxyReady", "onProxyReady")
+    p.observeField("logLine", "onProxyLog")
+    p.observeField("phase", "onProxyPhase")
+    p.observeField("failed", "onProxyFailed")
+    p.control = "RUN"
+    m.proxy = p
+end sub
+
+' Para o proxy e desliga os observadores ANTES de soltar a referência: eventos que já estavam na fila
+' (ex.: a última linha de log) chegavam depois com m.proxy = invalid e derrubavam o app (tela travada no debugger).
+sub stopProxy()
+    p = m.proxy
+    m.proxy = invalid
+    if p = invalid then return
+    for each f in ["proxyReady", "logLine", "phase", "failed"]
+        p.unobserveField(f)
+    end for
+    p.stop = true
+end sub
+
+function isCurrentProxy(ev as object) as boolean
+    if m.proxy = invalid then return false
+    return m.proxy.isSameNode(ev.getRoSGNode())
+end function
+
+sub onProxyReady(ev as object)
+    if not isCurrentProxy(ev) then return
     if m.proxyFor = "audio" then
         audioProxyReady()
         return
     end if
     content = CreateObject("roSGNode", "ContentNode")
-    content.url = "http://127.0.0.1:8899/video"
+    content.url = "http://127.0.0.1:" + m.proxyPort.ToStr() + "/video"
     if m.videoCaption <> invalid and m.videoCaption <> "" then content.title = m.videoCaption else content.title = m.openTitle
     if Instr(1, m.videoMime, "matroska") > 0 then content.streamFormat = "mkv" else content.streamFormat = "mp4"
     m.video.content = content
@@ -794,8 +833,13 @@ sub onProxyReady()
     m.video.setFocus(true)
 end sub
 
-sub onProxyLog()
-    line = m.proxy.logLine
+sub onProxyLog(ev as object)
+    if not isCurrentProxy(ev) then return
+    line = ev.getData()
+    if Left(line, 9) = "Áudio 5.1" then
+        m.audio51 = true
+        showVideoNotice("Som 5.1 convertido para mono (canal central, com os diálogos)" + Chr(10) + "Trilha e efeitos dos lados podem ficar mais baixos")
+    end if
     m.vLines.Push(line)
     while m.vLines.Count() > 5
         m.vLines.Shift()
@@ -804,12 +848,14 @@ sub onProxyLog()
     logAdd(line)
 end sub
 
-sub onProxyPhase()
-    m.vLines.Push(m.proxy.phase)
+sub onProxyPhase(ev as object)
+    if not isCurrentProxy(ev) then return
+    m.vLines.Push(ev.getData())
     m.vInfo.text = m.vLines.Join(Chr(10))
 end sub
 
-sub onProxyFailed()
+sub onProxyFailed(ev as object)
+    if not isCurrentProxy(ev) then return
     if m.proxyFor = "audio" then
         m.audioSub.text = "Não foi possível baixar o áudio (Replay mostra o log)"
         return
@@ -821,6 +867,7 @@ end sub
 
 sub onVideoState()
     st = m.video.state
+    if st = "playing" then checkVideoAudio()
     if st = "error" then
         msg = "Erro do player: " + m.video.errorMsg + " (código " + m.video.errorCode.ToStr() + ")"
         logAdd(msg)
@@ -831,15 +878,64 @@ sub onVideoState()
     end if
 end sub
 
+'  Diagnóstico de "vídeo sem áudio": registra as faixas que o player achou e qual está tocando; se há faixa e nenhuma
+' foi escolhida, escolhe a primeira. Aparece no log (Replay), no painel do OK e no console.
+sub checkVideoAudio()
+    tracks = m.video.availableAudioTracks
+    n = 0
+    if tracks <> invalid then n = tracks.Count()
+    fmtA = m.video.audioFormat
+    if fmtA = invalid then fmtA = ""
+    fmtV = m.video.videoFormat
+    if fmtV = invalid then fmtV = ""
+    cur = m.video.audioTrack
+    if cur = invalid then cur = ""
+    desc = []
+    if tracks <> invalid then
+        for each tr in tracks
+            d = ""
+            if tr.Format <> invalid then d = tr.Format
+            if tr.Language <> invalid and tr.Language <> "" then d = d + "/" + tr.Language
+            desc.Push(d)
+        end for
+    end if
+    line = "Áudio: " + fmtA + " | faixas " + n.ToStr() + " [" + desc.Join(", ") + "] | atual '" + cur + "' | vídeo " + fmtV
+    print line
+    logAdd(line)
+    m.vLines.Push(line)
+    m.vInfo.text = m.vLines.Join(Chr(10))
+    ' availableAudioTracks vem vazio também em vídeos COM som (MP4 via HTTP): o sinal certo é audioFormat "none"
+    ' (medido 09/12: ep. 5.1 = "none", ep. estéreo = "aac")
+    if (fmtA = "none" or fmtA = "") and m.audio51 <> true then
+        logAdd("Sem áudio que o Roku consiga tocar neste vídeo")
+        showVideoNotice("Este vídeo vai tocar sem som:" + Chr(10) + "o formato do áudio dele não é suportado por este Roku")
+    end if
+    if n > 0 and cur = "" and tracks[0].Track <> invalid then
+        m.video.audioTrack = tracks[0].Track
+        logAdd("Nenhuma faixa de áudio escolhida: selecionei a 1ª (" + tracks[0].Track + ")")
+    end if
+end sub
+
+sub showVideoNotice(text as string)
+    m.vNoticeTxt.text = text
+    m.vNotice.visible = true
+    m.vNoticeTimer.control = "stop"
+    m.vNoticeTimer.control = "start"
+end sub
+
+sub hideVideoNotice()
+    m.vNotice.visible = false
+end sub
+
 sub stopVideo()
+    m.vNotice.visible = false
     if m.video.visible then
         m.video.control = "stop"
         m.video.visible = false
     end if
     m.vInfoBg.visible = false
     if m.proxy <> invalid then
-        m.proxy.stop = true
-        m.proxy = invalid
+        stopProxy()
     end if
 end sub
 
@@ -950,18 +1046,12 @@ sub openAudio(info as object, caption as string)
     logAdd("Áudio " + info.mime + ", " + fmtTime(info.duration) + ", DC" + info.dcId.ToStr())
     m.proxyFor = "audio"
     m.vLines = []
-    m.proxy = CreateObject("roSGNode", "VideoProxyTask")
-    m.proxy.video = info
-    m.proxy.observeField("proxyReady", "onProxyReady")
-    m.proxy.observeField("logLine", "onProxyLog")
-    m.proxy.observeField("phase", "onProxyPhase")
-    m.proxy.observeField("failed", "onProxyFailed")
-    m.proxy.control = "RUN"
+    startProxy(info)
 end sub
 
 sub audioProxyReady()
     content = CreateObject("roSGNode", "ContentNode")
-    content.url = "http://127.0.0.1:8899/video"
+    content.url = "http://127.0.0.1:" + m.proxyPort.ToStr() + "/video"
     content.title = m.audioTitle.text
     mime = LCase(m.audioMime)
     if Instr(1, mime, "mpeg") > 0 or Instr(1, mime, "mp3") > 0 then
@@ -1038,10 +1128,7 @@ sub stopAudio()
         m.audio.control = "stop"
         m.audio.content = invalid
         m.audioView.visible = false
-        if m.proxyFor = "audio" and m.proxy <> invalid then
-            m.proxy.stop = true
-            m.proxy = invalid
-        end if
+        if m.proxyFor = "audio" and m.proxy <> invalid then stopProxy()
         m.proxyFor = ""
     end if
 end sub

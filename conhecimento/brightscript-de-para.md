@@ -167,7 +167,12 @@ Web, YouTube) só funcionam via renderização remota, que foi descartada neste 
 | **Opus em OGG** (voz do Telegram) | **`ogg`** | **toca**; sem streamFormat → `malformed data` (código -5) |
 | Opus em Matroska / WebM | `mka`, `mkv` ou vazio | toca |
 | Vorbis em OGG | vazio | `malformed data` (não testado com `ogg`) |
+| AAC estéreo (MP4/M4A) | `mp4` | toca |
+| **AAC 5.1 (6 canais)** | `mp4` | **não toca** (`malformed data`); no nó Video o vídeo toca **mudo** (`audioFormat = "none"`) — medido 09/12. O app converte para mono: `conhecimento/aac-51-para-mono.md` |
 - Também toca de `tmp:/arquivo` (não só HTTP).
+- **Ler um arquivo que o app está tocando, do PC:** o proxy escuta em todas as interfaces, então
+  `curl -r INICIO-FIM http://IP_DO_ROKU:8899/video` (porta da reprodução atual: 8899..8908) traz qualquer trecho; o
+  `moov` no fim + `ffprobe` dizem os codecs. Pedir pelo PC interrompe a conexão do player (ele refaz sozinho).
 - **Teste de formato sem reinstalar:** o app aceita `curl -d '' "IP:8060/input?testAudio=1&url=<URL codificada>&fmt=<streamFormat>&local=0|1"`
   (`local=1` baixa para `tmp:/` antes); o estado sai no console como `[teste] estado=...`. Servir arquivos do PC com
   suporte a Range (o `http.server` do Python não tem; usei um script de ~30 linhas).

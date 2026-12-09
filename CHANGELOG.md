@@ -4,6 +4,31 @@ Todas as versões foram desenvolvidas e testadas em 07–08/12/2026, num Roku st
 BrightScript também executado no PC pelo interpretador `brs-node`. A história completa, com os problemas e como foram
 resolvidos, está em [`docs/HISTORIA.md`](docs/HISTORIA.md).
 
+## [0.14] Som nos vídeos 5.1
+- **Episódios com áudio AAC 5.1 agora tocam com som.** O Roku stick não decodifica AAC multicanal e tocava esses
+  vídeos mudos. O servidor de vídeo do app passa a entregar o áudio como **mono com o canal central** (onde ficam os
+  diálogos), sem decodificar o som: em cada quadro mantém só o canal central e preenche o resto com elementos de
+  preenchimento do próprio AAC, no mesmo tamanho; no cabeçalho, 6 canais viram 1. Custo no stick: ~1,5 ms por quadro
+  (~6% de um núcleo). Aviso na tela ao começar. Como funciona: [`conhecimento/aac-51-para-mono.md`](conhecimento/aac-51-para-mono.md).
+- O app lê só o começo de cada faixa do índice do MP4 para detectar o 5.1 (episódio estéreo continua começando em
+  ~8 s; 5.1 em ~10 s).
+- O aviso de "vai tocar sem som" usa `audioFormat = "none"` (a contagem de faixas vem vazia até com som).
+- Antes de abrir um vídeo, o app para o player de áudio (um áudio preso impedia qualquer vídeo: "only one playing
+  instance").
+- Testes: `AAC51_IN=x.mp4 ./test/run-local.sh aac51` e o protótipo de referência `tools/aac51_prototipo.py`.
+
+## [0.13.1] Correções do player (relatadas por quem testou)
+- **Tela travada ao sair do vídeo:** um último evento de log do proxy chegava depois de a tarefa ser descartada e
+  derrubava o app (no modo dev, o Roku para no debugger e a tela congela). Agora os observadores são desligados antes
+  e os eventos de uma tarefa antiga são ignorados.
+- **Outro episódio não carregava:** o proxy anterior segurava a porta 8899 enquanto esperava um bloco (até 45 s) e o
+  novo falhava em silêncio. Agora cada reprodução usa uma porta nova, o proxy antigo para em < 1 s e falha de porta
+  aparece na tela.
+- **Vídeo sem áudio: causa encontrada.** Os episódios que tocavam mudos têm áudio **AAC 5.1** (6 canais), e o Roku
+  stick não decodifica AAC multicanal (teste: AAC estéreo toca, o mesmo som em 5.1 dá `malformed data`); o player
+  descarta a faixa e toca só a imagem. Resolvido na 0.14. Ao começar, o app registra o formato e as faixas de áudio
+  (log e painel do OK).
+
 ## [0.13] Navegação, pesquisa, fotos e áudio
 - **Conversas atualizam sozinhas:** a lista é recarregada em segundo plano a cada 30 s (e ao voltar das mensagens
   para a lista, se passou mais de 10 s), mantendo o foco na mesma conversa; só redesenha se algo mudou. Pausa

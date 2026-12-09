@@ -221,11 +221,31 @@ apareciam só como texto.
   ffmpeg. Resultado: Opus em OGG toca, **desde que o `streamFormat` seja `"ogg"`**; sem ele o Roku tenta adivinhar e
   falha. Opus em Matroska/WebM, MP3 e AAC também tocam; Vorbis em OGG, não.
 
+## 14. Vídeos 5.1 sem som (v0.13.1 e v0.14)
+
+Quem testou relatou três coisas: a tela travava ao sair do player, outro episódio não carregava, e às vezes o vídeo
+tocava sem som. As duas primeiras eram o mesmo erro: uma mensagem de log da tarefa do player chegava depois de a
+tarefa ser descartada e derrubava o app (no modo dev o Roku para no depurador, a tela congela); e o servidor de vídeo
+anterior segurava a porta enquanto o próximo tentava abri-la.
+
+O som deu mais trabalho. Os episódios mudos têm áudio **AAC 5.1**, e o stick não decodifica AAC multicanal. Lendo o
+índice do arquivo pelo próprio servidor do app (com o player pausado) e passando no ffprobe, a diferença ficou clara:
+5.1 nos mudos, estéreo nos outros. Um teste com sons sintéticos (voz no canal central, bipes nos da frente) tocado
+na TV, um de cada vez, mostrou que só trocar o cabeçalho não adianta.
+
+A saída foi não decodificar nada: em cada quadro AAC o primeiro elemento é o canal central, onde ficam os diálogos.
+O app percorre esse elemento até o fim com as tabelas Huffman do padrão, troca o resto do quadro por elementos de
+preenchimento e mantém o tamanho, de modo que o índice do MP4 continua valendo. Primeiro em Python (validado com
+ffmpeg e ouvido na TV), depois em BrightScript com saída byte a byte igual. No stick custa ~1,5 ms por quadro.
+
+Duas armadilhas na integração: ler o índice inteiro antes de liberar o vídeo atrasou todos os episódios (agora só o
+começo de cada faixa é lido), e os blocos servidos do cache não pediam os próximos aos workers, parando o download.
+
 ---
 
 ## Próximos passos
 
-1. Miniaturas de fotos e vídeos dentro dos balões.
+1. Miniaturas de fotos e vídeos dentro dos balões; estéreo de verdade para 5.1 (hoje mono do centro).
 2. `FILE_REFERENCE_EXPIRED` (mídia antiga de canais) e contas com senha em duas etapas (2FA/SRP).
 3. Pesquisa global de conversas (hoje filtra só as já carregadas) e GIFs/figurinhas.
 

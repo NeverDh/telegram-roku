@@ -191,6 +191,7 @@ function parGetPart(offset as LongInteger) as dynamic
             if m.duplicate(key) then dupT.Mark()
         end if
         if t.TotalMilliseconds() > 45000 then mtLog("timeout esperando bloco " + key) : return invalid
+        if proxyStopRequested() then return invalid      ' usuário saiu do vídeo: não segura a porta esperando bloco
         ev = wait(500, m.port)
         if ev <> invalid then
             m.handle(ev)

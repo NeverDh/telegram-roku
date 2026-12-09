@@ -14,10 +14,16 @@ function proxyServe(src as object, port as integer) as boolean
     srv.SetAddress(addr)
     srv.SetMessagePort(mp)
     srv.NotifyReadable(true)
-    if not srv.Listen(4) then
-        mtLog("Não consegui abrir a porta " + port.ToStr() + ": " + tcpStatusStr(srv))
-        return false
-    end if
+    ' a porta pode estar sendo liberada por um proxy anterior: tenta por até 3 s
+    tl = CreateObject("roTimespan")
+    while not srv.Listen(4)
+        if tl.TotalMilliseconds() > 3000 or proxyStopRequested() then
+            mtLog("Não consegui abrir a porta " + port.ToStr() + ": " + tcpStatusStr(srv))
+            srv.Close()
+            return false
+        end if
+        sleep(200)
+    end while
     mtLog("Servidor de vídeo em 127.0.0.1:" + port.ToStr())
     uiSet("proxyReady", true)
     src.cache = {}          ' offset (string) -> roByteArray
@@ -115,7 +121,7 @@ function proxyHandle(src as object, srv as object, client as object, mp as objec
         part = src.cache[ck]
         if part = invalid then
             tp = CreateObject("roTimespan")
-            part = src.getPart(aligned&)
+            part = proxyBlock(src, aligned&)
             if part = invalid then client.Close() : return invalid
             ms = tp.TotalMilliseconds()
             src.cache[ck] = part
@@ -138,6 +144,7 @@ function proxyHandle(src as object, srv as object, client as object, mp as objec
         if want& < avail& then n = want& else n = avail&
         if fromOfs = 0 and n = part.Count() then chunk = part else chunk = baSlice(part, fromOfs, n)
         if not tcpSendRaw(conn, chunk) then exit while
+        if proxyStopRequested() then exit while
         pos& = pos& + n
         ' seek do player: nova conexão esperando -> larga esta.
         ' No Roku o IsReadable() do socket de escuta pode ficar "true" sem conexão nova: só larga
@@ -166,4 +173,70 @@ function proxyAscii(s as string) as object
     ba = CreateObject("roByteArray")
     ba.FromAsciiString(s)
     return ba
+end function
+
+' ---------------- blocos crus + conversão de áudio ----------------
+
+' Bloco do arquivo como veio do Telegram (decifrado), com um cache pequeno: a conversão de áudio precisa do moov e dos
+' vizinhos dos quadros que cruzam a borda, e o player pede esses mesmos blocos logo depois.
+function proxyRaw(src as object, off& as LongInteger) as dynamic
+    if src.raw = invalid then
+        src.raw = {}
+        src.rawOrder = []
+        if src.rawMax = invalid then src.rawMax = 40
+    end if
+    key = off&.ToStr()
+    part = src.raw[key]
+    if part <> invalid then
+        ' veio do cache (ex.: blocos lidos para achar o moov): continua pedindo os próximos aos workers, senão a
+        ' fila de download para e o player fica esperando (medido: 22 s para começar um episódio estéreo)
+        if src.schedule <> invalid then src.schedule(off& + src.partSize)
+        return part
+    end if
+    part = src.getPart(off&)
+    if part = invalid then return invalid
+    src.raw[key] = part
+    src.rawOrder.Push(key)
+    while src.rawOrder.Count() > src.rawMax
+        src.raw.Delete(src.rawOrder.Shift())
+    end while
+    return part
+end function
+
+' Bloco pronto para o player: com o áudio 5.1 convertido, quando for o caso (aac51.brs)
+function proxyBlock(src as object, off& as LongInteger) as dynamic
+    raw = proxyRaw(src, off&)
+    if raw = invalid then return invalid
+    if src.aac <> invalid then return aacFixBlock(src, off&, raw)
+    return raw
+end function
+
+' n bytes a partir de off (cruzando blocos), sem conversão
+function proxyRange(src as object, off& as LongInteger, n& as LongInteger) as dynamic
+    psz& = src.partSize
+    out = CreateObject("roByteArray")
+    p& = off&
+    endB& = off& + n&
+    if endB& > src.total then endB& = src.total
+    while p& < endB&
+        aligned& = p& - (p& mod psz&)
+        part = proxyRaw(src, aligned&)
+        if part = invalid then return invalid
+        a% = p& - aligned&
+        b& = endB& - aligned&
+        if b& > part.Count() then b& = part.Count()
+        b% = b&
+        if a% >= b% then exit while
+        if a% = 0 and b% = part.Count() then
+            out.Append(part)                        ' bloco inteiro (moov): cópia nativa
+        else if b% - a% > 2048 then
+            out.Append(baSlice(part, a%, b% - a%))  ' pedaço grande: hex nativo (1 chamada)
+        else
+            for i = a% to b% - 1                    ' pedaço pequeno (quadro na borda)
+                out.Push(part[i])
+            end for
+        end if
+        p& = aligned& + b%
+    end while
+    return out
 end function

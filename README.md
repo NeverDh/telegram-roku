@@ -18,7 +18,9 @@ Telegram, gerar e enviar o pacote, login pelo QR code).
   ("37 de 100+") e saltos de 10 ou 100 com « ».
 - **Pesquisa** (botão Play): por nome na lista de conversas, e no Telegram dentro de uma conversa.
 - **Vídeos** em HD no player nativo do Roku, com avançar e voltar. Escolhe sozinho a melhor qualidade que a rede
-  aguenta quando o Telegram oferece versões menores.
+  aguenta quando o Telegram oferece versões menores. Vídeos com som **AAC 5.1**, que o Roku stick não toca, saem em
+  mono com o canal central (diálogos), convertidos na hora sem decodificar o áudio
+  ([como](conhecimento/aac-51-para-mono.md)).
 - **Fotos** em tela cheia, passando para a anterior e a próxima.
 - **Áudios** de voz e músicas, com pausa e avanço de 15 s.
 
@@ -46,6 +48,7 @@ Roku com 6 blocos por chamada: **42 µs por bloco de 16 bytes, ~371 KB/s por nú
 | Vazão de vídeo (6 workers) | até ~580 KB/s |
 | Vídeo 1920x960 a ~237 KB/s | toca liso |
 | Foto 588x330 | ~0,8 s |
+| Converter áudio AAC 5.1 → mono | ~1,5 ms por quadro (~6% de um núcleo) |
 
 ## Para desenvolvedores
 

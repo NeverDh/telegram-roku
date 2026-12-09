@@ -19,7 +19,19 @@ sub runProxy()
         src = parSourceNew(v, 3, 6)    ' 3 normalmente, até 6 quando o player espera (+1 reserva)
         src.cacheMax = 32
         uiSet("phase", "Carregando vídeo...")
-        proxyServe(src, 8899)
+        ' áudio AAC 5.1 (o Roku não toca): converte para mono com o canal central enquanto entrega (aac51.brs)
+        if Instr(1, LCase(v.mime), "mp4") > 0 then
+            try
+                aacPrepare(src)
+            catch e2
+                mtLog("Conversão de áudio desligada: " + e2.message)
+                src.aac = invalid
+            end try
+        end if
+        if not proxyServe(src, m.top.port) then
+            uiSet("phase", "Não consegui abrir o servidor local do vídeo")
+            m.top.failed = true
+        end if
         parStop(src)
     catch e
         mtLog("ERRO no player: " + e.message)

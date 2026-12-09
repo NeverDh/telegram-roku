@@ -73,6 +73,11 @@
 
         <!-- ============ PLAYER ============ -->
         <Video id="video" width="1920" height="1080" visible="false" />
+        <!-- aviso por cima do vídeo (ex.: áudio que o Roku não decodifica); some sozinho -->
+        <Poster id="vNotice" uri="pkg:/images/card.9.png" translation="[360,860]" width="1200" height="130" blendColor="0x000000CC" visible="false">
+            <Label id="vNoticeTxt" translation="[30,0]" width="1140" height="130" vertAlign="center" horizAlign="center" wrap="true" color="0xFFFFFFFF" text="" />
+        </Poster>
+        <Timer id="vNoticeTimer" repeat="false" duration="10" />
         <Poster id="vInfoBg" uri="pkg:/images/card.9.png" translation="[40,40]" width="1040" height="180" blendColor="0x000000BB" visible="false">
             <Label id="vInfo" translation="[24,16]" width="992" height="150" wrap="true" color="0xFFFFFFFF" text="" />
         </Poster>

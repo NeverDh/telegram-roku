@@ -3,6 +3,7 @@
     <interface>
         <field id="video" type="assocarray" />
         <field id="stop" type="boolean" value="false" />
+        <field id="port" type="integer" value="8899" />
         <field id="proxyReady" type="boolean" alwaysNotify="true" />
         <field id="logLine" type="string" alwaysNotify="true" />
         <field id="phase" type="string" />
@@ -21,5 +22,6 @@
     <script type="text/brightscript" uri="pkg:/source/lib/files.brs" />
     <script type="text/brightscript" uri="pkg:/source/lib/proxy.brs" />
     <script type="text/brightscript" uri="pkg:/source/lib/parsrc.brs" />
+    <script type="text/brightscript" uri="pkg:/source/lib/aac51.brs" />
     <script type="text/brightscript" uri="pkg:/components/VideoProxyTask.brs" />
 </component>
